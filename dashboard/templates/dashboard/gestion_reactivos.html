@@ -1,0 +1,250 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Gestión de Reactivos - Dashboard LCI UNAS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Gestión de Reactivos</h2>
+    <p class="subtitle">Control de inventario y alertas de stock</p>
+</div>
+
+<!-- Resumen de Inventario -->
+<div class="inventory-summary">
+    <div class="summary-card">
+        <div class="summary-icon icon-total">
+            <i class="fas fa-vials"></i>
+        </div>
+        <div class="summary-content">
+            <h3>{{ total_reactivos }}</h3>
+            <p>Total de Reactivos</p>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-icon icon-alerts">
+            <i class="fas fa-bell"></i>
+        </div>
+        <div class="summary-content">
+            <h3>{{ alertas_count }}</h3>
+            <p>Alertas Activas</p>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-icon icon-critical">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="summary-content">
+            <h3>{{ reactivos_criticos|length }}</h3>
+            <p>Stock Crítico</p>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-icon icon-depleted">
+            <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="summary-content">
+            <h3>{{ reactivos_agotados|length }}</h3>
+            <p>Agotados</p>
+        </div>
+    </div>
+</div>
+
+<!-- Alertas Críticas -->
+{% if reactivos_agotados or reactivos_criticos %}
+<div class="alerts-section-reactivos">
+    <h3><i class="fas fa-exclamation-circle"></i> Alertas Críticas</h3>
+    
+    {% if reactivos_agotados %}
+    <div class="alert-group">
+        <h4 class="alert-title alert-danger-title">
+            <i class="fas fa-times-circle"></i> Reactivos Agotados ({{ reactivos_agotados|length }})
+        </h4>
+        {% for reactivo in reactivos_agotados %}
+        <div class="reactivo-alert alert-danger">
+            <div class="reactivo-alert-icon">
+                <i class="fas fa-flask"></i>
+            </div>
+            <div class="reactivo-alert-content">
+                <h5>{{ reactivo.nombre }}</h5>
+                <p><strong>Código:</strong> {{ reactivo.codigo }}</p>
+                <p><strong>Stock:</strong> <span class="stock-zero">{{ reactivo.cantidad_actual }} {{ reactivo.unidad_medida }}</span></p>
+                <p><strong>Ubicación:</strong> {{ reactivo.ubicacion|default:"No especificada" }}</p>
+            </div>
+            <div class="reactivo-alert-action">
+                <button class="btn btn-sm btn-danger">
+                    <i class="fas fa-shopping-cart"></i> Ordenar Compra
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if reactivos_criticos %}
+    <div class="alert-group">
+        <h4 class="alert-title alert-warning-title">
+            <i class="fas fa-exclamation-triangle"></i> Stock Crítico ({{ reactivos_criticos|length }})
+        </h4>
+        {% for reactivo in reactivos_criticos %}
+        <div class="reactivo-alert alert-warning">
+            <div class="reactivo-alert-icon">
+                <i class="fas fa-flask"></i>
+            </div>
+            <div class="reactivo-alert-content">
+                <h5>{{ reactivo.nombre }}</h5>
+                <p><strong>Código:</strong> {{ reactivo.codigo }}</p>
+                <p><strong>Stock:</strong> <span class="stock-critical">{{ reactivo.cantidad_actual }} {{ reactivo.unidad_medida }}</span> (Mínimo: {{ reactivo.stock_minimo }})</p>
+                <p><strong>Proveedor:</strong> {{ reactivo.proveedor|default:"No especificado" }}</p>
+            </div>
+            <div class="reactivo-alert-action">
+                <button class="btn btn-sm btn-warning">
+                    <i class="fas fa-bell"></i> Programar Compra
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Stock Bajo -->
+{% if reactivos_bajos %}
+<div class="alerts-section-reactivos">
+    <h3><i class="fas fa-info-circle"></i> Stock Bajo</h3>
+    <div class="reactivos-grid">
+        {% for reactivo in reactivos_bajos %}
+        <div class="reactivo-card status-low">
+            <div class="reactivo-header">
+                <h4>{{ reactivo.nombre }}</h4>
+                <span class="badge badge-low">Stock Bajo</span>
+            </div>
+            <div class="reactivo-body">
+                <p><strong>Código:</strong> {{ reactivo.codigo }}</p>
+                <p><strong>Stock Actual:</strong> {{ reactivo.cantidad_actual }} {{ reactivo.unidad_medida }}</p>
+                <p><strong>Stock Mínimo:</strong> {{ reactivo.stock_minimo }} {{ reactivo.unidad_medida }}</p>
+                <div class="stock-bar">
+                    <div class="stock-bar-fill" style="width: {% widthratio reactivo.cantidad_actual reactivo.stock_minimo 100 %}%; background-color: #ff9800;"></div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Inventario Completo -->
+<div class="inventory-section">
+    <h3><i class="fas fa-warehouse"></i> Inventario Completo</h3>
+    <div class="table-container">
+        <table class="reactivos-table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Stock Actual</th>
+                    <th>Unidad</th>
+                    <th>Stock Mínimo</th>
+                    <th>Estado</th>
+                    <th>Ubicación</th>
+                    <th>Proveedor</th>
+                    <th>Vencimiento</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reactivo in reactivos %}
+                <tr class="reactivo-row row-{{ reactivo.estado_stock }}">
+                    <td><strong>{{ reactivo.codigo }}</strong></td>
+                    <td>{{ reactivo.nombre }}</td>
+                    <td class="stock-value">{{ reactivo.cantidad_actual }}</td>
+                    <td>{{ reactivo.unidad_medida }}</td>
+                    <td>{{ reactivo.stock_minimo }}</td>
+                    <td>
+                        {% if reactivo.estado_stock == 'agotado' %}
+                        <span class="badge badge-danger"><i class="fas fa-times-circle"></i> Agotado</span>
+                        {% elif reactivo.estado_stock == 'critico' %}
+                        <span class="badge badge-warning"><i class="fas fa-exclamation-triangle"></i> Crítico</span>
+                        {% elif reactivo.estado_stock == 'bajo' %}
+                        <span class="badge badge-low"><i class="fas fa-info-circle"></i> Bajo</span>
+                        {% else %}
+                        <span class="badge badge-success"><i class="fas fa-check-circle"></i> Normal</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ reactivo.ubicacion|default:"-" }}</td>
+                    <td>{{ reactivo.proveedor|default:"-" }}</td>
+                    <td>{% if reactivo.fecha_vencimiento %}{{ reactivo.fecha_vencimiento|date:"d/m/Y" }}{% else %}-{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center">No hay reactivos registrados</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Estimación de Consumo (Datos de Ejemplo) -->
+<div class="consumption-section">
+    <h3><i class="fas fa-chart-line"></i> Estimación de Consumo Mensual</h3>
+    <p class="section-description">Basado en el uso histórico de los últimos 30 días</p>
+    <div class="consumption-grid">
+        <div class="consumption-card">
+            <div class="consumption-icon">
+                <i class="fas fa-flask"></i>
+            </div>
+            <h4>Reactivos Más Usados</h4>
+            <ul class="consumption-list">
+                <li>
+                    <span>Ácido Sulfúrico</span>
+                    <strong>125 ml/semana</strong>
+                </li>
+                <li>
+                    <span>Hidróxido de Sodio</span>
+                    <strong>98 ml/semana</strong>
+                </li>
+                <li>
+                    <span>Etanol 96%</span>
+                    <strong>200 ml/semana</strong>
+                </li>
+            </ul>
+        </div>
+
+        <div class="consumption-card">
+            <div class="consumption-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <h4>Próximas Compras Sugeridas</h4>
+            <ul class="consumption-list">
+                <li>
+                    <span>Buffer pH 7.0</span>
+                    <strong>500 ml (En 2 semanas)</strong>
+                </li>
+                <li>
+                    <span>Acetona</span>
+                    <strong>1 L (En 1 semana)</strong>
+                </li>
+                <li>
+                    <span>Agua Destilada</span>
+                    <strong>5 L (En 3 días)</strong>
+                </li>
+            </ul>
+        </div>
+
+        <div class="consumption-card">
+            <div class="consumption-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <h4>Muestras Retrasadas por Falta de Reactivos</h4>
+            <div class="delayed-samples">
+                <div class="delayed-number">3</div>
+                <p>muestras en espera</p>
+                <small>Requieren: Ácido Nítrico, Buffer pH 4.0</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

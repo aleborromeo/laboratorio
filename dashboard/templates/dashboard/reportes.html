@@ -1,0 +1,265 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Reportes - Dashboard LCI UNAS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Reportes Gerenciales</h2>
+    <p class="subtitle">Estadísticas y análisis de gestión del laboratorio</p>
+</div>
+
+<!-- Filtros de Fecha -->
+<div class="filters-section">
+    <div class="filter-group">
+        <label><i class="fas fa-calendar"></i> Período:</label>
+        <select class="filter-select">
+            <option>Últimos 6 meses</option>
+            <option>Último año</option>
+            <option>Año actual</option>
+            <option>Personalizado</option>
+        </select>
+    </div>
+    <button class="btn btn-primary">
+        <i class="fas fa-filter"></i> Aplicar Filtros
+    </button>
+    <button class="btn btn-secondary">
+        <i class="fas fa-download"></i> Exportar PDF
+    </button>
+</div>
+
+<!-- Métricas Principales -->
+<div class="metrics-grid">
+    <div class="metric-card metric-blue">
+        <div class="metric-icon">
+            <i class="fas fa-flask"></i>
+        </div>
+        <div class="metric-content">
+            <h3>
+                {% if analisis_mensuales %}
+                    {{ analisis_mensuales.0.total_analisis }}
+                {% else %}
+                    0
+                {% endif %}
+            </h3>
+            <p>Análisis Este Mes</p>
+            <span class="metric-trend positive"><i class="fas fa-arrow-up"></i> +12% vs mes anterior</span>
+        </div>
+    </div>
+
+    <div class="metric-card metric-green">
+        <div class="metric-icon">
+            <i class="fas fa-dollar-sign"></i>
+        </div>
+        <div class="metric-content">
+            <h3>
+                {% if analisis_mensuales %}
+                    S/. {{ analisis_mensuales.0.ingresos_total|floatformat:2 }}
+                {% else %}
+                    S/. 0.00
+                {% endif %}
+            </h3>
+            <p>Ingresos Generados</p>
+            <span class="metric-trend positive"><i class="fas fa-arrow-up"></i> +8% vs mes anterior</span>
+        </div>
+    </div>
+
+    <div class="metric-card metric-orange">
+        <div class="metric-icon">
+            <i class="fas fa-shopping-cart"></i>
+        </div>
+        <div class="metric-content">
+            <h3>
+                {% if analisis_mensuales %}
+                    S/. {{ analisis_mensuales.0.gastos_reactivos|floatformat:2 }}
+                {% else %}
+                    S/. 0.00
+                {% endif %}
+            </h3>
+            <p>Gastos en Reactivos</p>
+            <span class="metric-trend negative"><i class="fas fa-arrow-down"></i> -5% vs mes anterior</span>
+        </div>
+    </div>
+
+    <div class="metric-card metric-purple">
+        <div class="metric-icon">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="metric-content">
+            <h3>42</h3>
+            <p>Clientes Atendidos</p>
+            <span class="metric-trend positive"><i class="fas fa-arrow-up"></i> +15% vs mes anterior</span>
+        </div>
+    </div>
+</div>
+
+<!-- Gráficos -->
+<div class="charts-section">
+    <!-- Análisis por Mes -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3><i class="fas fa-chart-bar"></i> Análisis Realizados por Mes</h3>
+        </div>
+        <div class="chart-body">
+            <div class="bar-chart">
+                {% for analisis in analisis_mensuales reversed %}
+                <div class="bar-item">
+                    <div class="bar" style="height: {% widthratio analisis.total_analisis 50 100 %}%;" data-value="{{ analisis.total_analisis }}">
+                        <span class="bar-value">{{ analisis.total_analisis }}</span>
+                    </div>
+                    <span class="bar-label">{{ analisis.mes }}/{{ analisis.anio|slice:"-2:" }}</span>
+                </div>
+                {% empty %}
+                <p class="text-center">No hay datos disponibles</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Ingresos vs Gastos -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3><i class="fas fa-chart-line"></i> Ingresos vs Gastos</h3>
+        </div>
+        <div class="chart-body">
+            <div class="line-chart">
+                {% for analisis in analisis_mensuales reversed %}
+                <div class="line-item">
+                    <div class="line-bars">
+                        <div class="line-bar line-bar-income" style="height: {% widthratio analisis.ingresos_total 5000 100 %}%;">
+                            <span class="line-value">S/. {{ analisis.ingresos_total|floatformat:0 }}</span>
+                        </div>
+                        <div class="line-bar line-bar-expense" style="height: {% widthratio analisis.gastos_reactivos 5000 100 %}%;">
+                            <span class="line-value">S/. {{ analisis.gastos_reactivos|floatformat:0 }}</span>
+                        </div>
+                    </div>
+                    <span class="line-label">{{ analisis.mes }}/{{ analisis.anio|slice:"-2:" }}</span>
+                </div>
+                {% empty %}
+                <p class="text-center">No hay datos disponibles</p>
+                {% endfor %}
+            </div>
+            <div class="chart-legend">
+                <span class="legend-item"><span class="legend-color legend-income"></span> Ingresos</span>
+                <span class="legend-item"><span class="legend-color legend-expense"></span> Gastos</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Análisis Más Solicitados -->
+<div class="popular-analysis-section">
+    <h3><i class="fas fa-star"></i> Análisis Más Solicitados</h3>
+    <div class="popular-grid">
+        {% for analisis in analisis_populares %}
+        <div class="popular-card">
+            <div class="popular-rank">{{ forloop.counter }}</div>
+            <div class="popular-content">
+                <h4>{{ analisis.tipo_analisis }}</h4>
+                <p>{{ analisis.total }} solicitudes</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {% widthratio analisis.total analisis_populares.0.total 100 %}%;"></div>
+                </div>
+            </div>
+            <div class="popular-icon">
+                <i class="fas fa-microscope"></i>
+            </div>
+        </div>
+        {% empty %}
+        <p>No hay datos de análisis disponibles</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Tabla de Resumen Mensual -->
+<div class="summary-table-section">
+    <h3><i class="fas fa-table"></i> Resumen Mensual Detallado</h3>
+    <div class="table-container">
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Mes/Año</th>
+                    <th>Total Análisis</th>
+                    <th>Ingresos</th>
+                    <th>Gastos Reactivos</th>
+                    <th>Beneficio Neto</th>
+                    <th>Margen (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for analisis in analisis_mensuales %}
+                <tr>
+                    <td><strong>{{ analisis.mes }}/{{ analisis.anio }}</strong></td>
+                    <td>{{ analisis.total_analisis }}</td>
+                    <td class="text-success">S/. {{ analisis.ingresos_total|floatformat:2 }}</td>
+                    <td class="text-danger">S/. {{ analisis.gastos_reactivos|floatformat:2 }}</td>
+                    <td class="text-primary">
+                        <strong>S/. {% widthratio analisis.ingresos_total 1 1 as ingresos %}{% widthratio analisis.gastos_reactivos 1 1 as gastos %}{{ ingresos|add:gastos|floatformat:2 }}</strong>
+                    </td>
+                    <td>
+                        {% widthratio analisis.ingresos_total analisis.gastos_reactivos 100 as margen %}
+                        <span class="badge badge-{% if margen > 50 %}success{% elif margen > 30 %}warning{% else %}danger{% endif %}">
+                            {{ margen|floatformat:0 }}%
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No hay datos disponibles</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Indicadores de Rendimiento -->
+<div class="kpi-section">
+    <h3><i class="fas fa-tachometer-alt"></i> Indicadores de Rendimiento (KPIs)</h3>
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-blue">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="kpi-content">
+                <h4>Tiempo Promedio de Análisis</h4>
+                <p class="kpi-value">3.5 días</p>
+                <small class="kpi-description">Desde recepción hasta entrega</small>
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-green">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="kpi-content">
+                <h4>Tasa de Cumplimiento</h4>
+                <p class="kpi-value">94%</p>
+                <small class="kpi-description">Análisis entregados a tiempo</small>
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-orange">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="kpi-content">
+                <h4>Satisfacción del Cliente</h4>
+                <p class="kpi-value">4.7/5.0</p>
+                <small class="kpi-description">Basado en 85 evaluaciones</small>
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-purple">
+                <i class="fas fa-redo"></i>
+            </div>
+            <div class="kpi-content">
+                <h4>Clientes Recurrentes</h4>
+                <p class="kpi-value">68%</p>
+                <small class="kpi-description">Clientes que regresan</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

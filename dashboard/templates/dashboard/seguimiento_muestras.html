@@ -1,0 +1,177 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Seguimiento de Muestras - Dashboard LCI UNAS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Seguimiento de Muestras</h2>
+    <p class="subtitle">Monitoreo en tiempo real del estado de las muestras</p>
+</div>
+
+<div class="search-section">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Buscar por código de muestra, cliente o tipo de análisis..." id="searchInput">
+    </div>
+</div>
+
+{% for item in muestras %}
+<div class="muestra-card">
+    <div class="muestra-header">
+        <div class="muestra-info">
+            <h3>{{ item.muestra.codigo }}</h3>
+            <p><strong>Cliente:</strong> {{ item.muestra.cliente }}</p>
+            <p><strong>Tipo de Análisis:</strong> {{ item.muestra.tipo_analisis }}</p>
+        </div>
+        <div class="muestra-status status-{{ item.muestra.estado }}">
+            <i class="fas fa-circle"></i>
+            <span>{{ item.muestra.get_estado_display }}</span>
+        </div>
+    </div>
+
+    <!-- Timeline de Estados -->
+    <div class="timeline">
+        <div class="timeline-item {% if item.muestra.estado == 'registrada' %}active{% elif item.historial|length > 0 %}completed{% endif %}">
+            <div class="timeline-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="timeline-content">
+                <h4>Solicitud Registrada</h4>
+                <p class="timeline-date">
+                    <i class="fas fa-calendar"></i>
+                    {{ item.muestra.fecha_registro|date:"d/m/Y H:i" }}
+                </p>
+            </div>
+        </div>
+
+        <div class="timeline-arrow">
+            <i class="fas fa-arrow-right"></i>
+        </div>
+
+        <div class="timeline-item {% if item.muestra.estado == 'pago_validado' %}active{% elif item.muestra.estado in 'recibida,en_analisis,resultados_listos,entregado' %}completed{% endif %}">
+            <div class="timeline-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="timeline-content">
+                <h4>Pago Validado</h4>
+                <p class="timeline-date">
+                    {% for h in item.historial %}
+                        {% if h.estado == 'pago_validado' %}
+                            <i class="fas fa-calendar"></i>
+                            {{ h.fecha_cambio|date:"d/m/Y H:i" }}
+                        {% endif %}
+                    {% endfor %}
+                </p>
+            </div>
+        </div>
+
+        <div class="timeline-arrow">
+            <i class="fas fa-arrow-right"></i>
+        </div>
+
+        <div class="timeline-item {% if item.muestra.estado == 'recibida' %}active{% elif item.muestra.estado in 'en_analisis,resultados_listos,entregado' %}completed{% endif %}">
+            <div class="timeline-icon">
+                <i class="fas fa-box"></i>
+            </div>
+            <div class="timeline-content">
+                <h4>Muestra Recibida</h4>
+                <p class="timeline-date">
+                    {% for h in item.historial %}
+                        {% if h.estado == 'recibida' %}
+                            <i class="fas fa-calendar"></i>
+                            {{ h.fecha_cambio|date:"d/m/Y H:i" }}
+                        {% endif %}
+                    {% endfor %}
+                </p>
+            </div>
+        </div>
+
+        <div class="timeline-arrow">
+            <i class="fas fa-arrow-right"></i>
+        </div>
+
+        <div class="timeline-item {% if item.muestra.estado == 'en_analisis' %}active{% elif item.muestra.estado in 'resultados_listos,entregado' %}completed{% endif %}">
+            <div class="timeline-icon">
+                <i class="fas fa-microscope"></i>
+            </div>
+            <div class="timeline-content">
+                <h4>En Análisis</h4>
+                <p class="timeline-date">
+                    {% for h in item.historial %}
+                        {% if h.estado == 'en_analisis' %}
+                            <i class="fas fa-calendar"></i>
+                            {{ h.fecha_cambio|date:"d/m/Y H:i" }}
+                        {% endif %}
+                    {% endfor %}
+                </p>
+            </div>
+        </div>
+
+        <div class="timeline-arrow">
+            <i class="fas fa-arrow-right"></i>
+        </div>
+
+        <div class="timeline-item {% if item.muestra.estado == 'resultados_listos' %}active{% elif item.muestra.estado == 'entregado' %}completed{% endif %}">
+            <div class="timeline-icon">
+                <i class="fas fa-clipboard-check"></i>
+            </div>
+            <div class="timeline-content">
+                <h4>Resultados Listos</h4>
+                <p class="timeline-date">
+                    {% for h in item.historial %}
+                        {% if h.estado == 'resultados_listos' %}
+                            <i class="fas fa-calendar"></i>
+                            {{ h.fecha_cambio|date:"d/m/Y H:i" }}
+                        {% endif %}
+                    {% endfor %}
+                </p>
+            </div>
+        </div>
+
+        <div class="timeline-arrow">
+            <i class="fas fa-arrow-right"></i>
+        </div>
+
+        <div class="timeline-item {% if item.muestra.estado == 'entregado' %}completed{% endif %}">
+            <div class="timeline-icon">
+                <i class="fas fa-certificate"></i>
+            </div>
+            <div class="timeline-content">
+                <h4>Entregado</h4>
+                <p class="timeline-date">
+                    {% for h in item.historial %}
+                        {% if h.estado == 'entregado' %}
+                            <i class="fas fa-calendar"></i>
+                            {{ h.fecha_cambio|date:"d/m/Y H:i" }}
+                        {% endif %}
+                    {% endfor %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    {% if item.muestra.estado == 'entregado' %}
+    <div class="muestra-actions">
+        <a href="{% url 'dashboard:certificado' item.muestra.id %}" class="btn btn-primary" target="_blank">
+            <i class="fas fa-download"></i>
+            Ver Certificado
+        </a>
+    </div>
+    {% endif %}
+
+    {% if item.muestra.observaciones %}
+    <div class="muestra-observations">
+        <strong>Observaciones:</strong>
+        <p>{{ item.muestra.observaciones }}</p>
+    </div>
+    {% endif %}
+</div>
+{% empty %}
+<div class="empty-state">
+    <i class="fas fa-flask"></i>
+    <h3>No hay muestras registradas</h3>
+    <p>Las muestras aparecerán aquí una vez sean registradas en el sistema</p>
+</div>
+{% endfor %}
+
+{% endblock %}

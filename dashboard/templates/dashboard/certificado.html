@@ -1,0 +1,220 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Certificado de Análisis - {{ muestra.codigo }}{% endblock %}
+
+{% block content %}
+<div class="certificado-container">
+    <div class="certificado-content">
+        <!-- Header del Certificado -->
+        <div class="certificado-header">
+            <div class="certificado-logo">
+                {% load static %}
+                <img src="{% static 'dashboard/img/logo_unas.png' %}" alt="UNAS Logo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Crect fill=\'%232e7d32\' width=\'100\' height=\'100\'/%3E%3Ctext x=\'50\' y=\'50\' text-anchor=\'middle\' dy=\'.3em\' fill=\'white\' font-size=\'20\' font-weight=\'bold\'%3EUNAS%3C/text%3E%3C/svg%3E'">
+            </div>
+            <div class="certificado-title">
+                <h1>UNIVERSIDAD NACIONAL AGRARIA DE LA SELVA</h1>
+                <h2>LABORATORIO CENTRAL DE INVESTIGACIÓN</h2>
+                <p class="certificado-subtitle">Tingo María - Huánuco - Perú</p>
+            </div>
+        </div>
+
+        <!-- Sello de Calidad -->
+        <div class="certificado-seal">
+            <div class="seal-icon">
+                <i class="fas fa-award"></i>
+            </div>
+            <p>CERTIFICADO DE ANÁLISIS</p>
+            <p class="seal-code">N° {{ muestra.codigo }}</p>
+        </div>
+
+        <!-- Información del Certificado -->
+        <div class="certificado-info-section">
+            <div class="info-row">
+                <div class="info-label">Código de Muestra:</div>
+                <div class="info-value"><strong>{{ muestra.codigo }}</strong></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Fecha de Emisión:</div>
+                <div class="info-value">{{ fecha_emision|date:"d de F de Y" }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Hora de Emisión:</div>
+                <div class="info-value">{{ fecha_emision|date:"H:i" }} hrs</div>
+            </div>
+        </div>
+
+        <hr class="certificado-divider">
+
+        <!-- Datos del Cliente -->
+        <div class="certificado-section">
+            <h3><i class="fas fa-user"></i> DATOS DEL SOLICITANTE</h3>
+            <div class="section-content">
+                <div class="data-row">
+                    <span class="data-label">Nombre/Razón Social:</span>
+                    <span class="data-value">{{ muestra.cliente }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Datos del Análisis -->
+        <div class="certificado-section">
+            <h3><i class="fas fa-microscope"></i> INFORMACIÓN DEL ANÁLISIS</h3>
+            <div class="section-content">
+                <div class="data-row">
+                    <span class="data-label">Tipo de Análisis:</span>
+                    <span class="data-value">{{ muestra.tipo_analisis }}</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Fecha de Recepción:</span>
+                    <span class="data-value">{{ muestra.fecha_registro|date:"d/m/Y H:i" }}</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Fecha de Análisis:</span>
+                    <span class="data-value">{{ muestra.fecha_actualizacion|date:"d/m/Y" }}</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Estado:</span>
+                    <span class="data-value status-badge">
+                        <i class="fas fa-check-circle"></i> {{ muestra.get_estado_display }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resultados del Análisis (Ejemplo) -->
+        <div class="certificado-section">
+            <h3><i class="fas fa-clipboard-list"></i> RESULTADOS DEL ANÁLISIS</h3>
+            <div class="section-content">
+                <table class="resultados-table">
+                    <thead>
+                        <tr>
+                            <th>Parámetro</th>
+                            <th>Resultado</th>
+                            <th>Unidad</th>
+                            <th>Método</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>pH</td>
+                            <td>6.8</td>
+                            <td>-</td>
+                            <td>Potenciometría</td>
+                        </tr>
+                        <tr>
+                            <td>Conductividad Eléctrica</td>
+                            <td>1.2</td>
+                            <td>dS/m</td>
+                            <td>Conductimetría</td>
+                        </tr>
+                        <tr>
+                            <td>Materia Orgánica</td>
+                            <td>3.5</td>
+                            <td>%</td>
+                            <td>Walkley-Black</td>
+                        </tr>
+                        <tr>
+                            <td>Nitrógeno Total</td>
+                            <td>0.18</td>
+                            <td>%</td>
+                            <td>Kjeldahl</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Observaciones -->
+        {% if muestra.observaciones %}
+        <div class="certificado-section">
+            <h3><i class="fas fa-comment-alt"></i> OBSERVACIONES</h3>
+            <div class="section-content">
+                <p>{{ muestra.observaciones }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Acreditación -->
+        <div class="certificado-acreditacion">
+            <div class="acreditacion-icon">
+                <i class="fas fa-certificate"></i>
+            </div>
+            <div class="acreditacion-text">
+                <p><strong>LABORATORIO ACREDITADO</strong></p>
+                <p>Este laboratorio está acreditado bajo la Norma ISO/IEC 17025:2017</p>
+                <p>para realizar los análisis especificados en este certificado.</p>
+                <p class="acreditacion-code">Código de Acreditación: LE-001-UNAS-2024</p>
+            </div>
+        </div>
+
+        <!-- Firma Digital -->
+        <div class="certificado-firma">
+            <div class="firma-section">
+                <div class="firma-digital">
+                    <div class="firma-icon">
+                        <i class="fas fa-signature"></i>
+                    </div>
+                    <p class="firma-text">Firmado Digitalmente</p>
+                    <p class="firma-name">Dr. </p>
+                    <p class="firma-title">Director del Laboratorio Central</p>
+                    <p class="firma-date">{{ fecha_emision|date:"d/m/Y H:i:s" }}</p>
+                </div>
+                <div class="firma-qr">
+                    <div class="qr-code">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <p>Código de Verificación</p>
+                    <p class="verification-code">{{ muestra.codigo }}-{{ fecha_emision|date:"YmdHis" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer del Certificado -->
+        <div class="certificado-footer">
+            <p><i class="fas fa-map-marker-alt"></i> Av. Universitaria Km 1.5 - Tingo María, Huánuco</p>
+            <p><i class="fas fa-phone"></i> (+51) 062-561-096 | <i class="fas fa-envelope"></i> laboratorio@unas.edu.pe</p>
+            <p><i class="fas fa-globe"></i> www.unas.edu.pe</p>
+        </div>
+
+        <!-- Nota de Validación -->
+        <div class="certificado-validation">
+            <i class="fas fa-shield-alt"></i>
+            <p>Este certificado es válido únicamente con firma digital. Para verificar su autenticidad, 
+            visite nuestra página web e ingrese el código de verificación.</p>
+        </div>
+    </div>
+
+    <!-- Botones de Acción -->
+    <div class="certificado-actions">
+        <button class="btn btn-primary" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir Certificado
+        </button>
+        <a href="{% url 'dashboard:seguimiento' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver al Seguimiento
+        </a>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .header, .sidebar, .footer, .certificado-actions {
+            display: none !important;
+        }
+        
+        .main-content {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        
+        .certificado-container {
+            box-shadow: none !important;
+            max-width: 100% !important;
+        }
+        
+        .certificado-content {
+            padding: 30px !important;
+        }
+    }
+</style>
+
+{% endblock %}

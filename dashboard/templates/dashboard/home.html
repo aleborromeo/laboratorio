@@ -1,0 +1,103 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Inicio - Dashboard LCI UNAS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Panel de Control</h2>
+    <p class="subtitle">Resumen general del Laboratorio Central de Investigación</p>
+</div>
+
+<!-- Cards de Resumen -->
+<div class="stats-grid">
+    <div class="stat-card stat-card-blue">
+        <div class="stat-icon">
+            <i class="fas fa-flask"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ total_muestras }}</h3>
+            <p>Total de Muestras</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-card-orange">
+        <div class="stat-icon">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ muestras_pendientes }}</h3>
+            <p>Muestras Pendientes</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-card-red">
+        <div class="stat-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ reactivos_criticos }}</h3>
+            <p>Reactivos Críticos</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-card-green">
+        <div class="stat-icon">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{% if analisis_mes %}{{ analisis_mes.total_analisis }}{% else %}0{% endif %}</h3>
+            <p>Análisis Este Mes</p>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de Acceso Rápido -->
+<div class="quick-access">
+    <h3>Acceso Rápido</h3>
+    <div class="quick-access-grid">
+        <a href="{% url 'dashboard:seguimiento' %}" class="quick-card">
+            <i class="fas fa-search"></i>
+            <h4>Ver Seguimiento</h4>
+            <p>Consultar estado de muestras</p>
+        </a>
+        <a href="{% url 'dashboard:reactivos' %}" class="quick-card">
+            <i class="fas fa-warehouse"></i>
+            <h4>Inventario</h4>
+            <p>Gestionar reactivos</p>
+        </a>
+        <a href="{% url 'dashboard:reportes' %}" class="quick-card">
+            <i class="fas fa-file-alt"></i>
+            <h4>Reportes</h4>
+            <p>Ver estadísticas</p>
+        </a>
+    </div>
+</div>
+
+<!-- Alertas Recientes -->
+<div class="alerts-section">
+    <h3>Alertas y Notificaciones</h3>
+    <div class="alert-list">
+        {% if reactivos_criticos > 0 %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            <div class="alert-content">
+                <strong>Stock Crítico</strong>
+                <p>Hay {{ reactivos_criticos }} reactivo(s) con stock bajo o agotado</p>
+            </div>
+            <a href="{% url 'dashboard:reactivos' %}" class="alert-link">Ver detalles</a>
+        </div>
+        {% endif %}
+        
+        {% if muestras_pendientes > 10 %}
+        <div class="alert alert-warning">
+            <i class="fas fa-info-circle"></i>
+            <div class="alert-content">
+                <strong>Muestras Pendientes</strong>
+                <p>Hay {{ muestras_pendientes }} muestras pendientes de procesar</p>
+            </div>
+            <a href="{% url 'dashboard:seguimiento' %}" class="alert-link">Ver muestras</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

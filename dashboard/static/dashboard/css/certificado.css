@@ -1,0 +1,346 @@
+/* ========================================
+   CERTIFICADO
+   ======================================== */
+.certificado-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--bg-white);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.certificado-content {
+    padding: 50px;
+}
+
+.certificado-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 3px solid var(--primary-color);
+}
+
+.certificado-logo img {
+    height: 100px;
+    margin-bottom: 20px;
+}
+
+.certificado-title h1 {
+    font-size: 1.8rem;
+    color: var(--primary-color);
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.certificado-title h2 {
+    font-size: 1.3rem;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+}
+
+.certificado-subtitle {
+    color: var(--text-light);
+    font-size: 0.95rem;
+}
+
+.certificado-seal {
+    text-align: center;
+    margin: 30px 0;
+}
+
+.seal-icon {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 15px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: white;
+    border: 5px solid rgba(46, 125, 50, 0.2);
+}
+
+.seal-code {
+    font-weight: 700;
+    color: var(--primary-color);
+    font-size: 1.1rem;
+}
+
+.certificado-info-section {
+    background: var(--bg-light);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.info-row {
+    display: flex;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-weight: 600;
+    color: var(--text-dark);
+    min-width: 200px;
+}
+
+.info-value {
+    color: var(--text-light);
+}
+
+.certificado-divider {
+    border: none;
+    border-top: 2px dashed var(--border-color);
+    margin: 30px 0;
+}
+
+.certificado-section {
+    margin-bottom: 30px;
+}
+
+.certificado-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+}
+
+.section-content {
+    padding: 15px;
+    background: var(--bg-light);
+    border-radius: 8px;
+}
+
+.data-row {
+    display: flex;
+    padding: 8px 0;
+}
+
+.data-label {
+    font-weight: 600;
+    min-width: 200px;
+    color: var(--text-dark);
+}
+
+.data-value {
+    color: var(--text-light);
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 15px;
+    background: rgba(76, 175, 80, 0.1);
+    color: var(--success-color);
+    border-radius: 15px;
+    font-weight: 600;
+}
+
+.resultados-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.resultados-table thead {
+    background: var(--primary-color);
+    color: white;
+}
+
+.resultados-table th {
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.resultados-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.resultados-table tbody tr:nth-child(even) {
+    background: rgba(46, 125, 50, 0.05);
+}
+
+.certificado-acreditacion {
+    background: linear-gradient(135deg, rgba(46, 125, 50, 0.1) 0%, rgba(102, 187, 106, 0.1) 100%);
+    padding: 25px;
+    border-radius: 10px;
+    border: 2px solid var(--primary-color);
+    margin: 30px 0;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.acreditacion-icon {
+    font-size: 3rem;
+    color: var(--primary-color);
+}
+
+.acreditacion-text {
+    flex: 1;
+}
+
+.acreditacion-text p {
+    margin: 5px 0;
+    color: var(--text-dark);
+}
+
+.acreditacion-code {
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-top: 10px;
+}
+
+.certificado-firma {
+    margin: 40px 0;
+}
+
+.firma-section {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 30px;
+}
+
+.firma-digital {
+    text-align: center;
+    padding: 20px;
+    flex: 1;
+}
+
+.firma-icon {
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+}
+
+.firma-text {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+.firma-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 5px 0;
+}
+
+.firma-title {
+    color: var(--text-light);
+    margin: 5px 0;
+}
+
+.firma-date {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin-top: 10px;
+}
+
+.firma-qr {
+    text-align: center;
+    padding: 20px;
+}
+
+.qr-code {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 15px;
+    background: var(--bg-light);
+    border: 3px solid var(--primary-color);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    color: var(--primary-color);
+}
+
+.verification-code {
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    color: var(--text-dark);
+    font-size: 0.85rem;
+    margin-top: 5px;
+    cursor: pointer;
+}
+
+.certificado-footer {
+    text-align: center;
+    padding: 20px 0;
+    border-top: 2px solid var(--border-color);
+    margin-top: 30px;
+}
+
+.certificado-footer p {
+    margin: 5px 0;
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+.certificado-validation {
+    background: rgba(33, 150, 243, 0.1);
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid var(--info-color);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.certificado-validation i {
+    font-size: 2rem;
+    color: var(--info-color);
+}
+
+.certificado-validation p {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin: 0;
+}
+
+.certificado-actions {
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    background: var(--bg-light);
+}
+
+/* ========================================
+   PRINT STYLES
+   ======================================== */
+@media print {
+    .header, .sidebar, .footer, .certificado-actions {
+        display: none !important;
+    }
+    
+    .main-content {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .certificado-container {
+        box-shadow: none !important;
+        max-width: 100% !important;
+    }
+    
+    .certificado-content {
+        padding: 30px !important;
+    }
+}
